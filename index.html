@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幼兒字母學習單產生器 (百科級100%精準圖庫版)</title>
+    <style>
+        /* ==============================
+           1. 螢幕顯示與活潑背景設計
+           ============================== */
+        body {
+            font-family: 'Arial', 'Microsoft JhengHei', sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            /* 網頁活潑卡通背景圖 */
+            background-color: #e0f7fa; 
+            background-image: url('https://images.unsplash.com/photo-1610471249718-d70cb9e43f5f?q=80&w=2000&auto=format&fit=crop'); 
+            background-size: cover;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        /* 控制介面 */
+        #control-panel {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            max-width: 650px;
+            margin: 0 auto 30px auto;
+            text-align: center;
+            border: 4px solid #ffb6c1; 
+        }
+        h2 { color: #ff6b6b; margin-top: 0; }
+        
+        .input-group {
+            display: inline-block;
+            margin: 5px 10px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #444;
+        }
+
+        input.letter-style {
+            font-size: 22px;
+            padding: 10px;
+            width: 80px;
+            text-align: center;
+            text-transform: uppercase;
+            border: 3px solid #ff7675;
+            border-radius: 12px;
+            font-weight: bold;
+            color: #ff7675;
+        }
+        
+        input.word-style {
+            font-size: 22px;
+            padding: 10px;
+            width: 180px;
+            text-align: center;
+            border: 3px solid #74b9ff;
+            border-radius: 12px;
+            font-weight: bold;
+            color: #0984e3;
+        }
+
+        .button-group {
+            margin-top: 15px;
+        }
+
+        button {
+            font-size: 18px;
+            padding: 12px 24px;
+            background-color: #ff7675;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #d63031;
+            transition: 0.1s;
+        }
+        button:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        /* ==============================
+           2. 學習單 A4 排版與加大圖片
+           ============================== */
+        .worksheet {
+            display: none; 
+            background: white; 
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm 15mm;
+            margin: 0 auto;
+            box-sizing: border-box;
+            border: 6px double #74b9ff;
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .header-box {
+            border: 2px dashed #ff7675;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            margin-bottom: 25px;
+            background-color: #fff5f5;
+        }
+        .main-title {
+            font-size: 38px;
+            color: #2d3436;
+            margin-bottom: 30px;
+            font-family: 'Comic Sans MS', sans-serif;
+            text-align: center;
+            text-shadow: 2px 2px 0px #ffeaa7;
+        }
+
+        .section {
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            page-break-inside: avoid;
+            background: white;
+            position: relative;
+        }
+        .sec-pink { border: 3px solid #ff7675; }
+        .sec-blue { border: 3px solid #74b9ff; }
+        .sec-green { border: 3px solid #55efc4; }
+
+        .section-title {
+            color: white;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 20px;
+            margin-top: -38px;
+            margin-left: 10px;
+            font-weight: bold;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+        .bg-pink { background: #ff7675; }
+        .bg-blue { background: #74b9ff; }
+        .bg-green { background: #55efc4; }
+
+        .section-desc {
+            font-size: 17px;
+            margin: 10px 0;
+            color: #555;
+            font-weight: bold;
+        }
+
+        /* === 任務一：連連看 === */
+        .match-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 25px;
+            height: 250px; 
+        }
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+        .match-item {
+            font-size: 65px; 
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            font-family: 'Comic Sans MS', sans-serif;
+            color: #ff7675;
+        }
+        .match-dot {
+            width: 16px;
+            height: 16px;
+            background-color: #333;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 15px;
+        }
+        .match-img-container {
+            border: 4px dashed #74b9ff;
+            border-radius: 15px;
+            padding: 12px;
+            background: #fff;
+            min-width: 180px;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* 連連看大圖片：180px */
+        .match-img {
+            width: 180px; 
+            height: 180px;
+            object-fit: contain; 
+            display: block;
+        }
+
+        /* === 任務二：找一找 === */
+        .circle-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            justify-items: center;
+            margin-top: 20px;
+        }
+        .circle-item {
+            font-size: 48px;
+            font-weight: bold;
+            width: 80px;
+            height: 80px;
+            border: 4px solid #ffeaa7;
+            background-color: #fffdf0;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 72px;
+            font-family: 'Comic Sans MS', sans-serif;
+            color: #2d3436;
+        }
+
+        /* === 任務三：塗色與單字 === */
+        .color-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 25px;
+        }
+        .big-letter-outline {
+            font-size: 150px;
+            font-weight: 900;
+            color: white;
+            -webkit-text-stroke: 4px #2d3436;
+            font-family: 'Arial Black', sans-serif;
+            line-height: 1;
+        }
+        .hint-image-box {
+            text-align: center;
+        }
+        /* 提示大圖片：220px */
+        .hint-img {
+            width: 220px;
+            height: 220px;
+            object-fit: contain;
+            border: 4px dashed #55efc4;
+            border-radius: 20px;
+            background: #fff;
+        }
+        .hint-word {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 15px;
+            letter-spacing: 1px;
+            color: #2d3436;
+            font-family: 'Comic Sans MS', sans-serif;
+        }
+
+        /* ==============================
+           3. 列印設定
+           ============================== */
+        @media print {
+            body {
+                background: white !important; 
+                padding: 0;
+            }
+            #control-panel {
+                display: none; 
+            }
+            .worksheet {
+                display: block !important;
+                border: none;
+                box-shadow: none;
+                padding: 0;
+                width: 100%;
+            }
+            .big-letter-outline {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="control-panel">
+        <h2>🎨 幼兒字母學習單產生器 (百科級100%精準圖庫版)</h2>
+        <div style="margin-top: 15px;">
+            <div class="input-group">
+                <label for="letter-input">字母 (A-Z)：</label>
+                <input type="text" id="letter-input" class="letter-style" maxlength="1" placeholder="A" value="A" onchange="updateDefaultWord()">
+            </div>
+            
+            <div class="input-group">
+                <label for="word-input">學習單字 (可自訂)：</label>
+                <input type="text" id="word-input" class="word-style" placeholder="例如: Apple" value="Apple">
+            </div>
+            
+            <div class="button-group">
+                <button onclick="generateWorksheet()">✨ 生成學習單</button>
+                <button onclick="window.print()" style="background-color: #00cec9; box-shadow: 0 4px 0 #00b894;">🖨️ 列印 / 存PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="worksheet" id="worksheet">
+        <div class="header-box">
+            <div><strong>姓名 (Name):</strong> _________________</div>
+            <div><strong>日期 (Date):</strong> _________________</div>
+        </div>
+
+        <h1 class="main-title">🎈 Fun with Alphabet: Letter <span id="title-letter">A</span></h1>
+
+        <div class="section sec-pink">
+            <div class="section-title bg-pink">任務一：連連看 (Match Them)</div>
+            <p class="section-desc">把大寫、小寫字母和可愛圖片連在一起吧！</p>
+            <div class="match-container">
+                <div class="match-column">
+                    <div class="match-item"><span id="match-upper">A</span><span class="match-dot"></span></div>
+                </div>
+                <div class="match-column">
+                    <div class="match-img-container">
+                        <span class="match-dot" style="margin: 0 5px 0 0;"></span>
+                        <img id="match-img" class="match-img" src="" alt="搜尋中...">
+                        <span class="match-dot" style="margin: 0 0 0 5px;"></span>
+                    </div>
+                </div>
+                <div class="match-column">
+                    <div class="match-item"><span class="match-dot"></span><span id="match-lower">a</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section sec-blue">
+            <div class="section-title bg-blue">任務二：找一找 (Find the Letter)</div>
+            <p class="section-desc">在泡泡中找到大寫和和小寫字母，並把它們圈起來！</p>
+            <div class="circle-grid" id="circle-grid">
+            </div>
+        </div>
+
+        <div class="section sec-green">
+            <div class="section-title bg-green">任務三：塗塗看 (Color & Say)</div>
+            <p class="section-desc">幫大字母塗色，並說出單字！</p>
+            <div class="color-container">
+                <div class="big-letter-outline" id="color-upper">A</div>
+                <div class="big-letter-outline" id="color-lower">a</div>
+                <div class="hint-image-box">
+                    <img id="hint-img" class="hint-img" src="" alt="搜尋中...">
+                    <div class="hint-word" id="hint-word">A is for Apple</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 內建 A~Z 的預設單字
+        const defaultWords = {
+            'A': 'Apple', 'B': 'Banana', 'C': 'Cat', 'D': 'Dog', 'E': 'Elephant',
+            'F': 'Fish', 'G': 'Grapes', 'H': 'Hat', 'I': 'Ice cream', 'J': 'Juice',
+            'K': 'Kite', 'L': 'Lion', 'M': 'Monkey', 'N': 'Nest', 'O': 'Orange',
+            'P': 'Pig', 'Q': 'Queen', 'R': 'Rabbit', 'S': 'Sun', 'T': 'Tiger',
+            'U': 'Umbrella', 'V': 'Van', 'W': 'Watermelon', 'X': 'Xylophone',
+            'Y': 'Yo-yo', 'Z': 'Zebra'
+        };
+
+        function updateDefaultWord() {
+            let letterInput = document.getElementById('letter-input').value.trim().toUpperCase();
+            if (defaultWords[letterInput]) {
+                document.getElementById('word-input').value = defaultWords[letterInput];
+            }
+        }
+
+        // 核心改動：利用維基百科 API 來抓取 100% 精準對應的名詞核心圖片
+        async function fetchWikipediaImage(word) {
+            // 將單字首字母大寫，符合維基百科條目格式
+            const formattedWord = word.trim().charAt(0).toUpperCase() + word.trim().slice(1).toLowerCase();
+            
+            // 維基百科官方的 API 請求網址
+            const apiUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(formattedWord)}&prop=pageimages&format=json&pithumbsize=400&origin=*`;
+            
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                const pages = data.query.pages;
+                const pageId = Object.keys(pages)[0];
+                
+                // 如果找到條目且該條目有主圖片
+                if (pageId !== "-1" && pages[pageId].thumbnail) {
+                    return pages[pageId].thumbnail.source;
+                } else {
+                    // 備用方案：如果英文名詞太冷門找不到，使用萬用穩定佔位圖
+                    return `https://placehold.co/400x400?text=${formattedWord}`;
+                }
+            } catch (error) {
+                console.error("維基百科圖片獲取失敗:", error);
+                return `https://placehold.co/400x400?text=${formattedWord}`;
+            }
+        }
+
+        async function generateWorksheet() {
+            let letterInput = document.getElementById('letter-input').value.trim().toUpperCase();
+            let wordInput = document.getElementById('word-input').value.trim();
+            
+            if (!letterInput || letterInput.length !== 1 || letterInput < 'A' || letterInput > 'Z') {
+                alert('請輸入一個英文字母 (A 到 Z 喔！)');
+                return;
+            }
+
+            if (!wordInput) {
+                alert('請輸入想要搭配的英文單字！');
+                return;
+            }
+
+            const lowerLetter = letterInput.toLowerCase();
+
+            // 1. 更新學習單文字
+            document.getElementById('title-letter').innerText = letterInput;
+            document.getElementById('match-upper').innerText = letterInput;
+            document.getElementById('match-lower').innerText = lowerLetter;
+            document.getElementById('color-upper').innerText = letterInput;
+            document.getElementById('color-lower').innerText = lowerLetter;
+            
+            const formattedWord = wordInput.charAt(0).toUpperCase() + wordInput.slice(1).toLowerCase();
+            document.getElementById('hint-word').innerText = `${letterInput} is for ${formattedWord}`;
+
+            // 顯示提示文字
+            document.getElementById('match-img').src = "";
+            document.getElementById('hint-img').src = "";
+            document.getElementById('match-img').alt = "正在從維基百科下載精準圖片...";
+            document.getElementById('hint-img').alt = "正在從維基百科下載精準圖片...";
+
+            // 2. 呼叫維基百科 API 取得完全契合的條目主圖片
+            const imgUrl = await fetchWikipediaImage(wordInput);
+            document.getElementById('match-img').src = imgUrl;
+            document.getElementById('hint-img').src = imgUrl;
+
+            // 3. 生成任務二的圓圈
+            const gridContainer = document.getElementById('circle-grid');
+            gridContainer.innerHTML = ''; 
+
+            const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            let letterPool = [letterInput, lowerLetter, letterInput, lowerLetter, letterInput]; 
+            
+            while(letterPool.length < 10) {
+                let randomLetter = alphabet[Math.floor(Math.random() * 26)];
+                if(randomLetter !== letterInput) {
+                    letterPool.push(Math.random() > 0.5 ? randomLetter : randomLetter.toLowerCase());
+                }
+            }
+            letterPool.sort(() => Math.random() - 0.5); 
+
+            letterPool.forEach(letter => {
+                const div = document.createElement('div');
+                div.className = 'circle-item';
+                div.innerText = letter;
+                gridContainer.appendChild(div);
+            });
+
+            // 顯示學習單並平滑滾動
+            document.getElementById('worksheet').style.display = 'block';
+            document.getElementById('worksheet').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 初始化
+        window.onload = function() {
+            generateWorksheet();
+        };
+    </script>
+</body>
+</html>
